@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mutabor VPN — быстрый VPN без ограничений</title>
+  <meta name="description" content="Mutabor VPN — быстрое подключение через Telegram, стабильные узлы, клиенты для всех платформ.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://mutabor-labs.top/">
+  <link rel="icon" type="image/png" href="color_logo.png">
+  <meta property="og:title" content="Mutabor VPN — быстрый VPN без ограничений">
+  <meta property="og:description" content="Быстрое подключение через Telegram, стабильный доступ к сайтам.">
+  <meta property="og:url" content="https://mutabor-labs.top/">
+  <meta property="og:image" content="https://mutabor-labs.top/color_logo.png">
+  <meta name="theme-color" content="#0d0b14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0d0b14; --bg2:#13101e; --bg3:#181428;
+      --line:rgba(139,92,246,.10); --line2:rgba(139,92,246,.20);
+      --text:#f0eeff; --text2:#7b6fa0; --text3:#4a4060;
+      --purple:#a855f7; --purpleb:#c084fc;
+      --pdim:rgba(168,85,247,.10); --pbdr:rgba(168,85,247,.26);
+      --red:#f87171; --amber:#fbbf24;
+      --mono:'JetBrains Mono',monospace;
+      --sans:'Manrope',sans-serif;
+      --disp:'Space Grotesk',sans-serif;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;cursor:none;-webkit-tap-highlight-color:transparent}
+    img,canvas,svg{max-width:100%}
+
+    /* Safe area (notch/island) */
+    .topbar-inner{padding-left:max(2rem, env(safe-area-inset-left));padding-right:max(2rem, env(safe-area-inset-right))}
+    .footer-inner{padding-bottom:max(2.5rem, calc(1.5rem + env(safe-area-inset-bottom)))}
+
+    /* CURSOR */
+    #cdot{position:fixed;top:0;left:0;width:7px;height:7px;border-radius:50%;background:var(--purpleb);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,background .15s,opacity .2s;mix-blend-mode:screen}
+    #cring{position:fixed;top:0;left:0;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(168,85,247,.5);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .25s cubic-bezier(.22,1,.36,1),height .25s cubic-bezier(.22,1,.36,1),border-color .2s,opacity .2s}
+    body.chover #cdot{width:12px;height:12px;background:#fff}
+    body.chover #cring{width:54px;height:54px;border-color:rgba(168,85,247,.9)}
+    body.cclick #cring{width:20px;height:20px;border-color:#fff}
+    @media(pointer:coarse){ #cdot,#cring{display:none}body{cursor:auto}}
+
+    /* GRID + GLOW */
+    body::before{content:'';position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(139,92,246,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.06) 1px,transparent 1px);background-size:80px 80px;pointer-events:none}
+    body::after{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80vw 55vh at 12% 0%,rgba(139,92,246,.10),transparent 60%),radial-gradient(ellipse 55vw 45vh at 88% 100%,rgba(168,85,247,.07),transparent 55%);pointer-events:none}
+
+    /* PARTICLES */
+    #particles-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+    /* REVEAL */
+    .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .rd1{transition-delay:.08s}.rd2{transition-delay:.17s}.rd3{transition-delay:.26s}.rd4{transition-delay:.35s}
+
+    /* SKELETON */
+    .skel{background:linear-gradient(90deg,var(--bg3) 25%,rgba(168,85,247,.06) 50%,var(--bg3) 75%);background-size:200% 100%;animation:skelsh 1.6s infinite;border-radius:3px;display:inline-block}
+    @keyframes skelsh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    .wrap{position:relative;z-index:1}
+
+    /* TOPBAR */
+    .topbar{position:sticky;top:0;z-index:100;background:rgba(13,11,20,.84);backdrop-filter:blur(22px) saturate(1.4);border-bottom:1px solid var(--line)}
+    .topbar-inner{width:100%;max-width:none;margin:0;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;gap:1rem}
+    .brand{display:flex;align-items:center;gap:.75rem;text-decoration:none;cursor:none}
+    .brand-logo{width:30px;height:30px;border-radius:7px;overflow:hidden;flex-shrink:0}
+    .brand-logo img{width:100%;height:100%;object-fit:cover}
+    .brand-name{font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--text);letter-spacing:.04em;text-transform:uppercase}
+    .topbar-right{display:flex;align-items:center;gap:.5rem;min-width:0}
+    .sbadge{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:.68rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:.28rem .65rem;border-radius:3px}
+    .sbadge.ok{color:#a3e635;background:rgba(163,230,53,.10);border:1px solid rgba(163,230,53,.22)}
+    .sbadge.warn{color:var(--amber);background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.22)}
+    .sbadge.down{color:var(--red);background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.22)}
+    .sbadge.loading{color:var(--text2);background:var(--pdim);border:1px solid var(--line2)}
+    .sdot{width:5px;height:5px;border-radius:50%;animation:blink 1.8s ease-in-out infinite}
+    .sbadge.ok .sdot{background:#a3e635}
+    .sbadge.warn .sdot{background:var(--amber)}
+    .sbadge.down .sdot{background:var(--red)}
+    .sbadge.loading .sdot{background:var(--text3);animation:none}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    .nav-link{display:inline-flex;align-items:center;font-family:var(--mono);font-size:.72rem;font-weight:500;color:var(--text2);text-decoration:none;padding:.4rem .8rem;border:1px solid var(--line2);border-radius:3px;letter-spacing:.04em;cursor:none;transition:color .15s,border-color .15s,background .15s}
+    .nav-link:hover{color:var(--text);border-color:rgba(168,85,247,.4);background:var(--pdim)}
+
+    /* HERO */
+    .hero{border-bottom:1px solid var(--line)}
+    .hero-inner{display:grid;grid-template-columns:1fr 1fr;min-height:88vh}
+    .hero-left{padding:6rem 4rem 4rem 2rem;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
+    .hero-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.68rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2.5rem}
+    .hero-tag::before{content:'';display:block;width:20px;height:1px;background:var(--text3)}
+    .hero-h1{font-family:var(--disp);font-size:clamp(2.8rem,5.5vw,5.2rem);font-weight:700;line-height:.95;letter-spacing:-.04em;margin-bottom:2rem}
+    .hero-h1 .accent{background:linear-gradient(135deg,#c084fc,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero-h1 .dim{color:var(--text2)}
+    .hero-desc{font-size:1rem;line-height:1.65;color:var(--text2);max-width:44ch;margin-bottom:3rem;font-weight:300}
+    .hero-actions{display:flex;flex-direction:column;gap:1rem}
+    .btn-row{display:flex;gap:.75rem;flex-wrap:wrap}
+    .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-family:var(--mono);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:.85rem 1.8rem;border-radius:3px;border:none;cursor:none;transition:all .2s;position:relative;overflow:hidden}
+    .btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);opacity:0;transition:opacity .2s}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(168,85,247,.4)}
+    .btn-primary:hover::after{opacity:1}
+    .btn-ghost{display:inline-flex;align-items:center;gap:.5rem;color:var(--text);background:transparent;font-family:var(--mono);font-size:.8rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:.85rem 1.8rem;border-radius:3px;border:1px solid var(--line2);cursor:none;transition:all .15s}
+    .btn-ghost:hover{border-color:rgba(168,85,247,.4);background:var(--pdim)}
+    .hero-note{font-family:var(--mono);font-size:.7rem;color:var(--text3);letter-spacing:.04em}
+    .hero-note a{color:var(--purpleb);text-decoration:none;cursor:none;transition:color .15s}
+    .hero-note a:hover{color:#fff}
+
+    /* MAP */
+    .hero-right{position:relative;overflow:hidden}
+    .hero-map-area{position:absolute;inset:0;background:var(--bg2)}
+    .hero-map-area::after{content:'';position:absolute;inset:0;background:rgba(13,11,20,.38);pointer-events:none;z-index:2}
+    .map-overlay-head{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:linear-gradient(to bottom,rgba(13,11,20,.92),transparent)}
+    .map-label{font-family:var(--mono);font-size:.65rem;color:var(--text3);letter-spacing:.12em;text-transform:uppercase}
+    .map-controls{display:flex;gap:.3rem}
+    .map-btn{width:26px;height:26px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:3px;color:var(--text2);font-family:var(--mono);font-size:.75rem;cursor:none;display:flex;align-items:center;justify-content:center;transition:all .15s}
+    .map-btn:hover:not(:disabled){border-color:rgba(168,85,247,.4);color:var(--text)}
+    .map-btn:disabled{opacity:.35}
+    .map-wrap{position:absolute;inset:0}
+    #worldMap{width:100%;height:100%}
+    .map-placeholder{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;transition:opacity .5s,visibility .5s}
+    .map-spinner{width:32px;height:32px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--purple);animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .map-placeholder-text{font-family:var(--mono);font-size:.68rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+    .map-wrap.is-loaded .map-placeholder{opacity:0;visibility:hidden;pointer-events:none}
+    .network-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}
+    .maplibregl-map{background:#0d0b14!important;font-family:var(--mono)}
+    .maplibregl-popup{z-index:12!important}
+    .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:.3rem}
+    .maplibregl-ctrl-attrib{background:rgba(13,11,20,.7)!important;color:rgba(255,255,255,.3)!important;font-size:9px!important;padding:.15rem .35rem!important;border-radius:2px!important}
+    .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.35)!important}
+    .maplibregl-popup-content{background:#181428!important;border:1px solid rgba(168,85,247,.25)!important;color:var(--text)!important;font-size:11px!important;font-family:var(--mono)!important;padding:.78rem .85rem!important;border-radius:6px!important;box-shadow:0 12px 40px rgba(0,0,0,.65)!important;max-width:min(280px,calc(100vw - 32px))!important}
+    .maplibregl-popup-tip{border-top-color:#181428!important;border-bottom-color:#181428!important}
+    .network-marker{appearance:none;padding:0;cursor:pointer;position:absolute;width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);transform:translate(-50%,-50%);pointer-events:auto;transition:transform .2s;overflow:visible;z-index:2}
+    .network-marker:hover{transform:translate(-50%,-50%) scale(1.9)}
+    .network-marker--ok{background:#a3e635;border-color:rgba(163,230,53,.8);box-shadow:0 0 8px rgba(163,230,53,.5)}
+    .network-marker--down{background:var(--red);border-color:rgba(248,113,113,.8)}
+    .network-marker--unknown{background:var(--amber);border-color:rgba(251,191,36,.8)}
+    .network-marker--hub{background:var(--text);border-color:rgba(240,238,255,.8);width:10px;height:10px}
+    .network-marker__label{position:absolute;top:50%;left:calc(100% + 6px);transform:translateY(-50%);white-space:nowrap;color:var(--text2);font-size:9px;font-weight:500;font-family:var(--mono);letter-spacing:.04em;text-shadow:0 1px 4px rgba(0,0,0,.9);pointer-events:none}
+    .network-marker--hub .network-marker__label{left:auto;right:calc(100% + 6px)}
+    .network-popup{width:min(280px,calc(100vw - 48px));display:grid;gap:.5rem}
+    .network-popup__title{font-size:.82rem;font-weight:700;color:var(--text)}
+    .network-popup__subtitle{font-size:.66rem;color:var(--text2)}
+    .network-popup__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-top:.15rem}
+    .network-popup__stat{min-width:0;padding:.45rem .5rem;border:1px solid rgba(255,255,255,.07);border-radius:4px;background:rgba(255,255,255,.02)}
+    .network-popup__stat-label{display:block;font-size:.56rem;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;line-height:1.25}
+    .network-popup__stat-value{display:block;font-size:.78rem;font-weight:700;color:var(--text);margin-top:.18rem;line-height:1.2;overflow-wrap:anywhere}
+
+    /* STATS STRIP */
+    .stats-strip{border-bottom:1px solid var(--line)}
+    .stats-inner{width:100%;max-width:none;margin:0;display:grid;grid-template-columns:repeat(4,1fr)}
+    .stat-cell{padding:2.5rem 2rem;border-right:1px solid var(--line);position:relative;overflow:hidden}
+    .stat-cell:last-child{border-right:none}
+    .stat-cell::before{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.08),transparent 70%);pointer-events:none}
+    .stat-num{font-family:var(--disp);font-size:clamp(2rem,3.5vw,3.2rem);font-weight:700;letter-spacing:-.04em;line-height:1;margin-bottom:.4rem}
+    .stat-num.hi{color:#c084fc}
+    .stat-label{font-family:var(--mono);font-size:.68rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase}
+    .stat-idx{position:absolute;top:1rem;right:1.5rem;font-family:var(--mono);font-size:.6rem;color:var(--text3);letter-spacing:.06em}
+
+    /* SECTIONS */
+    .section{border-bottom:1px solid var(--line)}
+    .section-hdr{width:100%;max-width:none;margin:0;display:flex;align-items:flex-start;justify-content:space-between;gap:2rem;padding:3.5rem 2rem 2.5rem;border-bottom:1px solid var(--line)}
+    .section-num{font-family:var(--mono);font-size:.65rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding-top:.15rem;flex-shrink:0}
+    .section-title{font-family:var(--disp);font-size:clamp(1.6rem,2.8vw,2.8rem);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+    .section-sub{font-size:.9rem;color:var(--text2);max-width:50ch;line-height:1.6;font-weight:300;margin-top:.75rem}
+
+    /* FEATURES */
+    .features-grid{width:100%;max-width:none;margin:0;display:grid;grid-template-columns:repeat(3,1fr)}
+    .feature-cell{padding:2.5rem 2rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+    .feature-cell:nth-child(3n){border-right:none}
+    .feature-cell--wide{grid-column:span 2}
+    .feature-cell--accent{background:var(--pdim);border-color:var(--pbdr)!important}
+    .feature-cell--accent::before{content:'';position:absolute;top:-40px;left:-40px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.12),transparent 70%);pointer-events:none}
+    .feature-kicker{font-family:var(--mono);font-size:.62rem;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:.4rem}
+    .feature-kicker::before{content:'';width:12px;height:1px;background:currentColor}
+    .feature-cell--accent .feature-kicker{color:#c084fc}
+    .feature-title{font-family:var(--disp);font-size:1.15rem;font-weight:700;letter-spacing:-.025em;margin-bottom:.75rem}
+    .feature-desc{font-size:.875rem;color:var(--text2);line-height:1.65;font-weight:300}
+    .feature-list{list-style:none;display:grid;gap:.4rem;margin-top:.75rem}
+    .feature-list li{font-family:var(--mono);font-size:.75rem;color:var(--text2);display:flex;align-items:flex-start;gap:.6rem}
+    .feature-list li::before{content:'→';color:var(--purple);flex-shrink:0;font-size:.7rem;margin-top:.05rem}
+    .feature-stat-row{display:flex;gap:1.5rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+    .feature-stat strong{display:block;font-family:var(--disp);font-size:1.5rem;font-weight:700;letter-spacing:-.03em;color:#c084fc}
+    .feature-stat span{font-family:var(--mono);font-size:.65rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+    .trial-link{display:inline-flex;align-items:center;gap:.4rem;color:var(--purple);text-decoration:none;font-family:var(--mono);font-size:.78rem;font-weight:500;letter-spacing:.04em;margin-top:1rem;cursor:none;transition:gap .2s,color .15s}
+    .trial-link:hover{gap:.65rem;color:var(--purpleb)}
+
+    /* SETUP */
+    .setup-body{width:100%;max-width:none;margin:0;display:grid;grid-template-columns:1fr 1fr}
+    .setup-left{padding:3rem 2rem;border-right:1px solid var(--line)}
+    .setup-right{padding:3rem 2rem}
+    .step-blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:2rem}
+    .step-block{background:var(--bg2);padding:1.5rem}
+    .step-num-tag{font-family:var(--mono);font-size:.62rem;color:var(--purpleb);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.75rem}
+    .step-title{font-family:var(--disp);font-size:1rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.5rem}
+    .step-desc{font-size:.8rem;color:var(--text2);line-height:1.55;font-weight:300}
+    .device-scroll{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:none;margin-bottom:2rem}
+    .device-scroll::-webkit-scrollbar{display:none}
+    .device-tag{flex-shrink:0;padding:.38rem .75rem;background:var(--bg3);border:1px solid var(--line2);border-radius:3px;font-family:var(--mono);font-size:.7rem;color:var(--text2);white-space:nowrap}
+    .clients-panel{background:var(--bg2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+    .clients-panel-head{padding:.75rem 1rem;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.65rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+    .clients-os-tabs{display:flex;padding:.75rem 1rem;gap:.4rem;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+    .clients-client-tabs{display:flex;padding:.5rem 1rem;gap:.4rem;flex-wrap:wrap;border-bottom:1px solid var(--line);min-height:52px}
+    .tab-btn{font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.04em;padding:.35rem .7rem;background:transparent;border:1px solid var(--line2);border-radius:3px;color:var(--text2);cursor:none;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem}
+    .tab-btn:hover{color:var(--text);border-color:rgba(168,85,247,.35)}
+    .tab-btn.is-active{background:var(--pdim);border-color:var(--pbdr);color:var(--purpleb)}
+    .tab-icon{width:12px;height:12px;border-radius:2px;background:rgba(255,255,255,.85);padding:1px;object-fit:contain}
+    .clients-actions{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 1rem;flex-wrap:wrap}
+    .clients-variant-wrap{flex:1;min-width:180px;max-width:280px}
+    .clients-variant-wrap[hidden]{display:none}
+    .clients-select{width:100%;background:var(--bg3);border:1px solid var(--line2);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:.75rem;padding:.45rem .7rem;outline:none;cursor:none}
+    .clients-select:focus{border-color:var(--pbdr)}
+    #clientInstallLink{display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:.55rem 1.2rem;border-radius:3px;cursor:none;transition:all .15s}
+    #clientInstallLink:hover{background:linear-gradient(135deg,#c084fc,#8b5cf6)}
+
+    /* STATUS */
+    .status-body{width:100%;max-width:none;margin:0;display:grid;grid-template-columns:1fr 1fr}
+    .status-col{padding:2.5rem 2rem;border-right:1px solid var(--line)}
+    .status-col:last-child{border-right:none}
+    .status-col-title{font-family:var(--mono);font-size:.65rem;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem}
+    .status-col-title::after{content:'';flex:1;height:1px;background:var(--line)}
+    .status-items{display:grid;gap:.75rem}
+    .status-item{background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:.75rem 1rem;transition:border-color .15s,transform .2s}
+    .status-item:hover{border-color:var(--line2);transform:translateX(3px)}
+    .status-item--ok{border-left:2px solid #a855f7}
+    .status-item--down{border-left:2px solid var(--red);background:rgba(248,113,113,.04)}
+    .status-item--unknown{border-left:2px solid var(--amber)}
+    .status-item-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+    .status-node{font-family:var(--mono);font-size:.75rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .status-uptime{font-family:var(--mono);font-size:.75rem;font-weight:700}
+    .status-item--ok .status-uptime{color:#c084fc}
+    .status-item--down .status-uptime{color:var(--red)}
+    .status-item--unknown .status-uptime{color:var(--amber)}
+    .status-bar{height:2px;background:var(--line);border-radius:1px;overflow:hidden;margin-bottom:.3rem}
+    .status-bar-fill{height:100%;border-radius:1px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+    .status-item--ok .status-bar-fill{background:linear-gradient(90deg,#a855f7,#7c3aed)}
+    .status-item--down .status-bar-fill{background:var(--red)}
+    .status-item--unknown .status-bar-fill{background:var(--amber)}
+    .status-meta{font-family:var(--mono);font-size:.64rem;color:var(--text3);letter-spacing:.04em}
+
+    /* FOOTER */
+    .footer{border-top:1px solid var(--line)}
+    .footer-inner{width:100%;max-width:none;margin:0;padding:2.5rem 2rem;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
+    .footer-links{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center}
+    .footer-link{font-family:var(--mono);font-size:.7rem;color:var(--text3);text-decoration:none;letter-spacing:.04em;cursor:none;transition:color .15s}
+    .footer-link:hover{color:var(--text2)}
+    .footer-copy{font-family:var(--mono);font-size:.64rem;color:var(--text3);letter-spacing:.04em}
+    .footer-company{font-family:var(--mono);font-size:.64rem;color:var(--text3);line-height:1.6;letter-spacing:.03em}
+    .footer-company strong{color:var(--text2);font-weight:500;display:block;margin-bottom:.2rem}
+    .topbar-inner,.hero-inner,.stats-inner,.features-grid,.setup-body,.status-body,.section-hdr,.clients-actions,.footer-inner{min-width:0}
+    .hero-left,.hero-right,.setup-left,.setup-right,.status-col,.feature-cell,.stat-cell,.section-hdr>div,.topbar-right{min-width:0}
+    .brand-name,.map-label,.section-title,.section-sub,.feature-title,.feature-desc,.step-title,.step-desc,.hero-note,.status-meta,.footer-company{overflow-wrap:anywhere}
+    .btn-primary,.btn-ghost,#clientInstallLink,.tab-btn,.clients-select,.sbadge{max-width:100%}
+    .support-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+
+    /* PULSE MARKERS — ring style, radiates outward */
+    @keyframes marker-pulse{0%{transform:translate(-50%,-50%) scale(1);opacity:.85}100%{transform:translate(-50%,-50%) scale(4.5);opacity:0}}
+    .marker-pulse{position:absolute;top:50%;left:50%;width:100%;height:100%;border-radius:50%;border:1.5px solid;background:transparent;transform:translate(-50%,-50%);pointer-events:none;animation:marker-pulse 2.4s ease-out infinite}
+    .network-marker--ok .marker-pulse{border-color:#a3e635}
+    .network-marker--hub .marker-pulse{border-color:rgba(240,238,255,.7);animation-duration:3s}
+    .network-marker--down .marker-pulse{border-color:rgba(248,113,113,.9)}
+    .network-marker--unknown .marker-pulse{border-color:rgba(251,191,36,.8)}
+
+    /* MAP TOOLTIP (fixed, escapes overflow:hidden) */
+    .map-tip{position:fixed;z-index:9500;background:#181428;border:1px solid rgba(168,85,247,.28);border-radius:6px;padding:.72rem .85rem;width:230px;box-shadow:0 12px 40px rgba(0,0,0,.7);font-family:var(--mono);pointer-events:none;transition:opacity .1s}
+    .map-tip-title{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:.18rem}
+    .map-tip-sub{font-size:.65rem;color:var(--text2);margin-bottom:.5rem}
+    .map-tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:.38rem}
+    .map-tip-cell{padding:.38rem .44rem;border:1px solid rgba(255,255,255,.07);border-radius:4px;background:rgba(255,255,255,.02)}
+    .map-tip-cell span{display:block;font-size:.54rem;color:var(--text3);letter-spacing:.05em;text-transform:uppercase}
+    .map-tip-cell strong{display:block;font-size:.76rem;color:var(--text);margin-top:.12rem}
+
+    /* RESPONSIVE */
+    @media(max-width:1024px){
+      .hero-inner{grid-template-columns:1fr}
+      .hero-left{padding:3rem 2rem 2rem;border-right:none;border-bottom:1px solid var(--line)}
+      .hero-right{height:380px}
+      .stats-inner{grid-template-columns:repeat(2,1fr)}
+      .stat-cell:nth-child(2){border-right:none}
+      .stat-cell:nth-child(3){border-top:1px solid var(--line)}
+      .stat-cell:nth-child(4){border-top:1px solid var(--line);border-right:none}
+      .features-grid{grid-template-columns:1fr 1fr}
+      .feature-cell--wide{grid-column:span 2}
+      .feature-cell:nth-child(3n){border-right:1px solid var(--line)}
+      .feature-cell:nth-child(even){border-right:none}
+      .section-hdr{flex-direction:column;gap:1rem}
+      .setup-body{grid-template-columns:1fr}
+      .setup-left{border-right:none;border-bottom:1px solid var(--line)}
+      .step-blocks{grid-template-columns:1fr}
+      .status-body{grid-template-columns:1fr}
+      .status-col{border-right:none;border-bottom:1px solid var(--line)}
+      .status-col:last-child{border-bottom:none}
+    }
+    @media(max-width:820px){
+      .stats-inner{grid-template-columns:1fr}
+      .stat-cell{border-right:none}
+      .stat-cell:nth-child(2),.stat-cell:nth-child(3),.stat-cell:nth-child(4){border-top:1px solid var(--line)}
+      .feature-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    }
+    @media(max-width:640px){
+      .hero-inner{min-height:auto}
+      .topbar-inner{height:auto;min-height:56px;padding-top:.65rem;padding-bottom:.65rem;align-items:flex-start;flex-wrap:wrap}
+      .topbar-right{flex-shrink:1;justify-content:flex-end;width:100%}
+      .sbadge{max-width:100%;padding:.28rem .55rem;font-size:.62rem}
+      .sbadge #slabel{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .hero-left{padding:2.25rem 1.125rem 1.75rem}
+      .hero-tag{margin-bottom:1.5rem}
+      .hero-h1{font-size:clamp(2rem,9vw,2.8rem);margin-bottom:1.25rem}
+      .hero-desc{font-size:.9rem;margin-bottom:1.5rem;max-width:none}
+      .hero-note{line-height:1.6}
+      .btn-row{flex-direction:column}
+      .btn-primary,.btn-ghost{font-size:.72rem;padding:.72rem 1.3rem;min-height:44px}
+      .btn-row .btn-primary,.btn-row .btn-ghost{width:100%;justify-content:center;text-align:center}
+      .hero-right{height:240px}
+      .topbar-right .nav-link{display:none}
+      .stat-cell{padding:1.5rem 1.25rem}
+      .features-grid{grid-template-columns:1fr}
+      .feature-cell--wide{grid-column:1}
+      .feature-cell{border-right:none}
+      .section-hdr{padding:2rem 1.25rem 1.75rem}
+      .section-title{font-size:1.6rem}
+      .section-sub{max-width:none}
+      .feature-cell{padding:1.75rem 1.25rem}
+      .step-blocks{grid-template-columns:1fr}
+      .setup-left,.setup-right{padding:1.75rem 1.25rem}
+      .clients-actions{flex-direction:column;align-items:stretch}
+      .clients-variant-wrap{min-width:100%;max-width:none}
+      #clientInstallLink{width:100%;justify-content:center}
+      .status-col{padding:1.75rem 1.25rem}
+      .status-item-head{align-items:flex-start;flex-wrap:wrap}
+      .status-node{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+      .status-uptime{flex-shrink:0}
+      .status-meta{line-height:1.5;word-break:break-word}
+      .feature-stat-row{grid-template-columns:1fr}
+      .footer-inner{padding:2rem 1.25rem;flex-direction:column;gap:1rem;padding-bottom:max(2rem, calc(1rem + env(safe-area-inset-bottom)))}
+      .footer-links{flex-direction:column;align-items:flex-start;gap:.75rem}
+      #cdot,#cring{display:none}
+      body{cursor:auto}
+      a,button,[role=button],input,select{cursor:auto;touch-action:manipulation}
+      .tab-btn{min-height:40px;padding:.4rem .7rem}
+      .clients-os-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+      .clients-os-tabs::-webkit-scrollbar{display:none}
+      .clients-client-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+      .clients-client-tabs::-webkit-scrollbar{display:none}
+      .map-overlay-head{padding:.6rem .75rem;align-items:flex-start;gap:.6rem}
+      .map-label{font-size:.58rem;line-height:1.4;max-width:calc(100% - 88px)}
+      .map-controls{flex-shrink:0}
+      .support-actions{flex-direction:column}
+      .support-actions .btn-ghost{width:100%;justify-content:center;text-align:center}
+    }
+    @media(max-width:480px){
+      .topbar-inner{padding-left:max(1rem, env(safe-area-inset-left));padding-right:max(1rem, env(safe-area-inset-right))}
+      .brand-name{font-size:.72rem}
+      .hero-left{padding:2rem 1rem 1.5rem}
+      .hero-right{height:210px}
+      .hero-note{font-size:.66rem}
+      .stat-cell{padding:1.25rem 1rem}
+      .stat-num{font-size:1.8rem}
+      .stat-label{font-size:.62rem}
+      .clients-os-tabs,.clients-client-tabs{padding:.5rem .75rem}
+      .clients-actions{padding:.6rem .75rem}
+      .setup-right{padding:1.25rem .75rem}
+      .clients-panel-head{padding:.6rem .75rem}
+      .status-item{padding:.7rem .8rem}
+      .status-body .btn-ghost{font-size:.65rem;padding:.5rem .9rem}
+      .section-hdr{padding:1.75rem 1rem 1.5rem}
+      .section-num{font-size:.58rem}
+      .section-sub{font-size:.84rem}
+      .feature-cell{padding:1.5rem 1rem}
+      .setup-left,.setup-right{padding:1.5rem 1rem}
+      .status-col{padding:1.5rem 1rem}
+      .footer-inner{padding:1.75rem 1rem}
+      .map-btn{width:24px;height:24px}
+      .map-placeholder-text{font-size:.62rem}
+    }
+    @media(max-width:380px){
+      .hero-h1{font-size:1.9rem}
+      .brand-name{font-size:.68rem}
+      .tab-btn{font-size:.65rem;padding:.28rem .55rem}
+      .map-label{font-size:.54rem;max-width:calc(100% - 82px)}
+      .sbadge{font-size:.58rem;padding:.24rem .45rem}
+    }
+  </style>
+</head>
+<body>
+<div id="cdot"></div>
+<div id="cring"></div>
+<canvas id="particles-canvas"></canvas>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-logo"><img src="color_logo.png" alt="Mutabor"></div>
+        <span class="brand-name">Mutabor Sec</span>
+      </a>
+      <div class="topbar-right">
+        <span class="sbadge ok" id="sbadge">
+          <span class="sdot"></span>
+          <span id="slabel">Всё работает</span>
+        </span>
+        <a class="nav-link" href="https://gates.mutabor-labs.top/support" target="_blank" rel="noopener noreferrer">
+          Поддержка ↗
+        </a>
+        <a class="nav-link" href="https://gates.mutabor-labs.top/" target="_blank" rel="noopener noreferrer">
+          Личный кабинет ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-left reveal">
+        <div>
+          <div class="hero-tag">Надёжный VPN-сервис</div>
+          <h1 class="hero-h1">Подключение<br>за&nbsp;<span class="accent">минуту</span>.<br><span class="dim">Без ограничений.</span></h1>
+          <p class="hero-desc">Запуск через Telegram без регистрации — стабильные узлы в&nbsp;<span id="heroNodes">13</span>&nbsp;локациях, клиенты для всех платформ и поддержка 24/7.</p>
+        </div>
+        <div class="hero-actions">
+          <div class="btn-row">
+            <a class="btn-primary" href="https://t.me/MutaborVPN_bot" target="_blank" rel="noopener noreferrer">Открыть бота</a>
+            <a class="btn-ghost" href="#setup">Как подключиться</a>
+          </div>
+          <p class="hero-note">Нет Telegram? <a href="https://gates.mutabor-labs.top/">Зарегистрируйтесь через личный кабинет</a></p>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-map-area">
+          <div class="map-overlay-head">
+            <span class="map-label" id="mapLabel">Сеть узлов / 13 локаций</span>
+            <div class="map-controls">
+              <button class="map-btn" data-map-zoom="in" disabled>+</button>
+              <button class="map-btn" data-map-zoom="out" disabled>−</button>
+              <button class="map-btn" data-map-zoom="reset" disabled>↺</button>
+            </div>
+          </div>
+          <div id="mapWrap" class="map-wrap">
+            <div id="worldMap" data-nodes='[{&#34;key&#34;:&#34;geo:43.7,-79.4&#34;,&#34;name&#34;:&#34;CA-1&#34;,&#34;flag&#34;:&#34;🇨🇦&#34;,&#34;lat&#34;:43.6532,&#34;lon&#34;:-79.3832,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:23.09,&#34;max_memory_pct&#34;:24.9,&#34;cpu_count_total&#34;:4,&#34;total_clients&#34;:null,&#34;online_clients&#34;:88},{&#34;key&#34;:&#34;geo:50.1,8.7&#34;,&#34;name&#34;:&#34;DEB&#34;,&#34;flag&#34;:&#34;🇩🇪&#34;,&#34;lat&#34;:50.1109,&#34;lon&#34;:8.6821,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:91.83,&#34;max_memory_pct&#34;:23.6,&#34;cpu_count_total&#34;:2,&#34;total_clients&#34;:null,&#34;online_clients&#34;:1},{&#34;key&#34;:&#34;geo:59.4,24.8&#34;,&#34;name&#34;:&#34;EE-C&#34;,&#34;flag&#34;:&#34;🇪🇪&#34;,&#34;lat&#34;:59.437,&#34;lon&#34;:24.7536,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:40.64,&#34;max_memory_pct&#34;:40.5,&#34;cpu_count_total&#34;:2,&#34;total_clients&#34;:null,&#34;online_clients&#34;:1},{&#34;key&#34;:&#34;geo:60.2,24.9&#34;,&#34;name&#34;:&#34;FL-1&#34;,&#34;flag&#34;:&#34;🇫🇮&#34;,&#34;lat&#34;:60.1699,&#34;lon&#34;:24.9384,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:51.45,&#34;max_memory_pct&#34;:36.0,&#34;cpu_count_total&#34;:2,&#34;total_clients&#34;:null,&#34;online_clients&#34;:1},{&#34;key&#34;:&#34;geo:48.9,2.4&#34;,&#34;name&#34;:&#34;FR-C&#34;,&#34;flag&#34;:&#34;🇫🇷&#34;,&#34;lat&#34;:48.8566,&#34;lon&#34;:2.3522,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:2,&#34;up_count&#34;:2,&#34;avg_bandwidth&#34;:19.34,&#34;max_memory_pct&#34;:50.7,&#34;cpu_count_total&#34;:4,&#34;total_clients&#34;:null,&#34;online_clients&#34;:112},{&#34;key&#34;:&#34;geo:56.9,24.1&#34;,&#34;name&#34;:&#34;LT-3&#34;,&#34;flag&#34;:&#34;🇱🇻&#34;,&#34;lat&#34;:56.9496,&#34;lon&#34;:24.1052,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:117.92,&#34;max_memory_pct&#34;:46.5,&#34;cpu_count_total&#34;:3,&#34;total_clients&#34;:null,&#34;online_clients&#34;:30},{&#34;key&#34;:&#34;geo:52.5,5.7&#34;,&#34;name&#34;:&#34;NL-C&#34;,&#34;flag&#34;:&#34;🇳🇱&#34;,&#34;lat&#34;:52.525,&#34;lon&#34;:5.7181,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:593.58,&#34;max_memory_pct&#34;:61.8,&#34;cpu_count_total&#34;:2,&#34;total_clients&#34;:null,&#34;online_clients&#34;:143},{&#34;key&#34;:&#34;geo:52.2,21.0&#34;,&#34;name&#34;:&#34;Pl-1&#34;,&#34;flag&#34;:&#34;🇵🇱&#34;,&#34;lat&#34;:52.2297,&#34;lon&#34;:21.0122,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:2,&#34;up_count&#34;:2,&#34;avg_bandwidth&#34;:286.67,&#34;max_memory_pct&#34;:58.2,&#34;cpu_count_total&#34;:4,&#34;total_clients&#34;:null,&#34;online_clients&#34;:127},{&#34;key&#34;:&#34;geo:55.8,37.6&#34;,&#34;name&#34;:&#34;RU Test Bridge to France&#34;,&#34;flag&#34;:&#34;🇷🇺&#34;,&#34;lat&#34;:55.7558,&#34;lon&#34;:37.6173,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:100.98,&#34;max_memory_pct&#34;:41.8,&#34;cpu_count_total&#34;:2,&#34;total_clients&#34;:null,&#34;online_clients&#34;:168},{&#34;key&#34;:&#34;geo:1.4,103.8&#34;,&#34;name&#34;:&#34;SG-2&#34;,&#34;flag&#34;:&#34;🇸🇬&#34;,&#34;lat&#34;:1.3521,&#34;lon&#34;:103.8198,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:65.84,&#34;max_memory_pct&#34;:21.7,&#34;cpu_count_total&#34;:4,&#34;total_clients&#34;:null,&#34;online_clients&#34;:93},{&#34;key&#34;:&#34;geo:41.0,29.0&#34;,&#34;name&#34;:&#34;TR-1&#34;,&#34;flag&#34;:&#34;🇹🇷&#34;,&#34;lat&#34;:41.0082,&#34;lon&#34;:28.9784,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:76.92,&#34;max_memory_pct&#34;:44.8,&#34;cpu_count_total&#34;:2,&#34;total_clients&#34;:null,&#34;online_clients&#34;:1},{&#34;key&#34;:&#34;geo:40.7,-74.0&#34;,&#34;name&#34;:&#34;US-1&#34;,&#34;flag&#34;:&#34;🇺🇸&#34;,&#34;lat&#34;:40.7128,&#34;lon&#34;:-74.006,&#34;status&#34;:&#34;ok&#34;,&#34;server_count&#34;:1,&#34;up_count&#34;:1,&#34;avg_bandwidth&#34;:0.09,&#34;max_memory_pct&#34;:18.1,&#34;cpu_count_total&#34;:4,&#34;total_clients&#34;:null,&#34;online_clients&#34;:3}]' data-map-config='{&#34;pmtilesUrl&#34;:&#34;https://build.protomaps.com/20260316.pmtiles&#34;,&#34;flavor&#34;:&#34;dark&#34;,&#34;lang&#34;:&#34;en&#34;}'></div>
+            <div class="map-placeholder">
+              <div class="map-spinner"></div>
+              <span class="map-placeholder-text">Загрузка карты…</span>
+            </div>
+            <div class="network-overlay" id="netOverlay"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-strip reveal">
+    <div class="stats-inner">
+      <div class="stat-cell"><span class="stat-idx">01</span><div class="stat-num hi" id="stServers">15</div><div class="stat-label">Серверов онлайн</div></div>
+      <div class="stat-cell"><span class="stat-idx">02</span><div class="stat-num" id="stClients">1577</div><div class="stat-label">Активных клиентов</div></div>
+      <div class="stat-cell"><span class="stat-idx">03</span><div class="stat-num" id="stNodes">13</div><div class="stat-label">Локаций</div></div>
+      <div class="stat-cell"><span class="stat-idx">04</span><div class="stat-num" id="stUptime">99.0%</div><div class="stat-label">Аптайм за 30 дней</div></div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-hdr">
+      <span class="section-num">05 — Возможности</span>
+      <div>
+        <h2 class="section-title">Почему Mutabor VPN</h2>
+        <p class="section-sub">Протокол VLESS с шифрованием Reality — стабильное подключение с современным уровнем защиты. Подключение через Telegram без лишних настроек.</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-cell feature-cell--accent feature-cell--wide reveal">
+        <div class="feature-kicker">Протокол</div>
+        <h3 class="feature-title">VLESS + Reality — стабильное подключение нового поколения</h3>
+        <p class="feature-desc">Современный транспорт и шифрование помогают поддерживать стабильное, быстрое и защищённое соединение для повседневных задач.</p>
+        <div class="feature-stat-row">
+          <div class="feature-stat"><strong>&lt;50мс</strong><span>Задержка</span></div>
+          <div class="feature-stat"><strong>1 Gbps</strong><span>Пиковый канал</span></div>
+          <div class="feature-stat"><strong>TLS 1.3</strong><span>Шифрование</span></div>
+        </div>
+        <a class="trial-link" href="https://t.me/MutaborVPN_bot" target="_blank" rel="noopener noreferrer">Попробовать бесплатно →</a>
+      </div>
+      <div class="feature-cell reveal rd1">
+        <div class="feature-kicker">Управление</div>
+        <h3 class="feature-title">Через Telegram</h3>
+        <p class="feature-desc">Не нужно регистрироваться на сайте. Открываешь бота — получаешь конфиг.</p>
+        <ul class="feature-list"><li>Мгновенная выдача конфигурации</li><li>Продление одной командой</li><li>Поддержка 24/7 в боте</li></ul>
+      </div>
+      <div class="feature-cell reveal rd2">
+        <div class="feature-kicker">Поддержка</div>
+        <h3 class="feature-title">Все устройства</h3>
+        <p class="feature-desc">Android, iOS, Windows, macOS, Linux и Smart TV — клиенты с автоматической настройкой.</p>
+        <ul class="feature-list"><li>Android APK собственной сборки</li><li>iOS: Happ, v2RayTun, Streisand</li><li>Desktop: Happ, Hiddify, NekoBox</li><li>Smart TV: Android TV + Apple TV</li></ul>
+      </div>
+      <div class="feature-cell reveal rd1">
+        <div class="feature-kicker">Инфраструктура</div>
+        <h3 class="feature-title"><span id="featNodes">13</span> локаций</h3>
+        <p class="feature-desc">Серверы в Европе. Автоматическая балансировка нагрузки между узлами.</p>
+        <ul class="feature-list"><li>Нидерланды, Германия, Финляндия</li><li>Эстония, Швеция, Франция, США</li><li>Резервный узел при сбое</li></ul>
+      </div>
+      <div class="feature-cell reveal rd2">
+        <div class="feature-kicker">Приватность</div>
+        <h3 class="feature-title">No-log политика</h3>
+        <p class="feature-desc">Mutabor VPN придерживается строгой no-log политики: мы не храним журналы подключений, историю трафика и содержимое пользовательских сессий.</p>
+        <ul class="feature-list"><li>Нет логов подключений</li><li>Нет истории трафика</li><li>Шифрование на уровне трафика</li></ul>
+      </div>
+      <div class="feature-cell reveal rd3">
+        <div class="feature-kicker">Доступ</div>
+        <h3 class="feature-title">Пробный период</h3>
+        <p class="feature-desc">3 дня бесплатно без привязки карты. Оплата через Telegram — криптовалюта и карты.</p>
+        <ul class="feature-list"><li>3 дня бесплатно</li><li>Оплата в Telegram Stars</li><li>Криптовалюта (TON, USDT)</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="setup">
+    <div class="section-hdr">
+      <span class="section-num">06 — Подключение</span>
+      <div>
+        <h2 class="section-title">Как начать</h2>
+        <p class="section-sub">Три шага — и вы уже подключены. Работает на Android, iOS, Windows, macOS, Linux и Smart TV.</p>
+      </div>
+    </div>
+    <div class="setup-body">
+      <div class="setup-left">
+        <div class="step-blocks">
+          <div class="step-block"><div class="step-num-tag">Шаг / 01</div><div class="step-title">Открыть бота</div><div class="step-desc">Найдите @MutaborVPN_bot в Telegram. Нажмите Start — получите конфигурацию.</div></div>
+          <div class="step-block"><div class="step-num-tag">Шаг / 02</div><div class="step-title">Установить клиент</div><div class="step-desc">Скачайте приложение для вашего устройства из списка справа.</div></div>
+          <div class="step-block"><div class="step-num-tag">Шаг / 03</div><div class="step-title">Импортировать конфиг</div><div class="step-desc">Нажмите на ссылку в боте — конфиг импортируется автоматически.</div></div>
+        </div>
+        <div class="device-scroll">
+          <span class="device-tag">Android</span><span class="device-tag">iOS</span><span class="device-tag">Windows</span><span class="device-tag">macOS</span><span class="device-tag">Linux</span><span class="device-tag">Smart TV</span><span class="device-tag">Android TV</span><span class="device-tag">Apple TV</span>
+        </div>
+      </div>
+      <div class="setup-right">
+        <div class="clients-panel">
+          <div class="clients-panel-head">Выберите платформу и клиент</div>
+          <div class="clients-os-tabs" id="cOsTabs"></div>
+          <div class="clients-client-tabs" id="cClientTabs"></div>
+          <div class="clients-actions">
+            <div class="clients-variant-wrap" id="cVariantShell" hidden>
+              <select class="clients-select" id="cVariantSelect"></select>
+            </div>
+            <a href="#" id="clientInstallLink">Скачать</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-hdr">
+      <span class="section-num">07 — Статус узлов</span>
+      <div>
+        <h2 class="section-title">Сеть в реальном времени</h2>
+        <p class="section-sub">Текущее состояние серверов. Обновляется каждые 90 секунд.</p>
+      </div>
+    </div>
+    <div class="status-body">
+      <div class="status-col">
+        <div class="status-col-title">Узлы сети</div>
+        <div class="status-items" id="nodesList">
+          
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇨🇦 CA-1</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 23 Mbps
+                   · 25% mem
+                   · 88 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇩🇪 DEB</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 92 Mbps
+                   · 24% mem
+                   · 1 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇪🇪 EE-C</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 41 Mbps
+                   · 40% mem
+                   · 1 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇫🇮 FL-1</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 51 Mbps
+                   · 36% mem
+                   · 1 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇫🇷 FR-C</span>
+                  <span class="status-uptime">2/2</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  2 серв.
+                   · 19 Mbps
+                   · 51% mem
+                   · 112 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇰🇿 KZ</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 129 Mbps
+                   · 72% mem
+                   · 1 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇱🇻 LT-3</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 118 Mbps
+                   · 46% mem
+                   · 30 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇳🇱 NL-C</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 594 Mbps
+                   · 62% mem
+                   · 143 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇵🇱 Pl-1</span>
+                  <span class="status-uptime">2/2</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  2 серв.
+                   · 287 Mbps
+                   · 58% mem
+                   · 127 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇷🇺 RU Test Bridge to France</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 101 Mbps
+                   · 42% mem
+                   · 168 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇸🇬 SG-2</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 66 Mbps
+                   · 22% mem
+                   · 93 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇹🇷 TR-1</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 77 Mbps
+                   · 45% mem
+                   · 1 online
+                  
+                  
+                </div>
+              </div>
+            
+              <div class="status-item status-item--ok">
+                <div class="status-item-head">
+                  <span class="status-node">🇺🇸 US-1</span>
+                  <span class="status-uptime">1/1</span>
+                </div>
+                <div class="status-bar"><div class="status-bar-fill" style="width:100.0%"></div></div>
+                <div class="status-meta">
+                  1 серв.
+                   · 0 Mbps
+                   · 18% mem
+                   · 3 online
+                  
+                  
+                </div>
+              </div>
+            
+          
+        </div>
+      </div>
+      <div class="status-col">
+        <div class="status-col-title">Сводка</div>
+        <div class="status-items">
+          <div class="status-item status-item--ok">
+            <div class="status-item-head"><span class="status-node">Серверов работает</span><span class="status-uptime" id="sumUpCount">15/15</span></div>
+            <div class="status-bar"><div class="status-bar-fill" id="sumBar" style="width:100.0%"></div></div>
+            <div class="status-meta" id="sumMeta">Uptime за 90 дней: 99.0%</div>
+          </div>
+          <div class="status-item status-item--ok">
+            <div class="status-item-head"><span class="status-node">Онлайн сейчас</span><span class="status-uptime" id="sumClients">714</span></div>
+            <div class="status-bar"><div class="status-bar-fill" id="sumClientsBar" style="width:45.275840202916925%"></div></div>
+            <div class="status-meta" id="sumBwMeta">Пиковый онлайн за 24 ч: 714</div>
+          </div>
+        </div>
+        <div style="margin-top:2rem;padding-top:2rem;border-top:1px solid var(--line)">
+          <div class="status-col-title">Техподдержка</div>
+          <div class="support-actions">
+            <a class="btn-ghost" href="https://gates.mutabor-labs.top/support" target="_blank" rel="noopener noreferrer" style="font-size:.72rem;padding:.6rem 1.2rem">Открыть поддержку</a>
+            <a class="btn-ghost" href="mailto:mail@mutabor-labs.top" style="font-size:.72rem;padding:.6rem 1.2rem">mail@mutabor-labs.top</a>
+            <a class="btn-ghost" href="https://t.me/MutaborSecOfficial" target="_blank" rel="noopener noreferrer" style="font-size:.72rem;padding:.6rem 1.2rem">Telegram-канал</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <span class="footer-copy" id="footerYear">Mutabor Sec © 2026</span>
+        <a class="footer-link" href="/usage_policy/">Условия использования</a>
+        <a class="footer-link" href="/policy/">Конфиденциальность</a>
+        <a class="footer-link" href="https://mutabor-labs.top/server_monitoring/">Статус сети</a>
+      </div>
+      <div class="footer-company">
+        <strong>Ableson Software OÜ</strong>
+        Private limited company · 14129016<br>
+        Sepapaja tn 6, Lasnamäe, Tallinn, 15551
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* CURSOR */
+(function(){
+  const dot=document.getElementById('cdot'),ring=document.getElementById('cring');
+  if(!dot||!ring)return;
+  let mx=0,my=0,rx=0,ry=0,raf=null;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX;my=e.clientY;
+    dot.style.left=mx+'px';dot.style.top=my+'px';
+    if(!raf)raf=requestAnimationFrame(tick);
+  });
+  function tick(){
+    rx=lerp(rx,mx,.12);ry=lerp(ry,my,.12);
+    ring.style.left=rx+'px';ring.style.top=ry+'px';
+    raf=Math.hypot(mx-rx,my-ry)>.2?requestAnimationFrame(tick):null;
+  }
+  document.addEventListener('mouseleave',()=>{dot.style.opacity=0;ring.style.opacity=0});
+  document.addEventListener('mouseenter',()=>{dot.style.opacity=1;ring.style.opacity=1});
+  const sel='a,button,.tab-btn,.map-btn,select,input,[role=button]';
+  document.addEventListener('mouseover',e=>{if(e.target.closest(sel))document.body.classList.add('chover')});
+  document.addEventListener('mouseout',e=>{if(e.target.closest(sel))document.body.classList.remove('chover')});
+  document.addEventListener('mousedown',()=>document.body.classList.add('cclick'));
+  document.addEventListener('mouseup',()=>document.body.classList.remove('cclick'));
+})();
+
+/* PARTICLES */
+(function(){
+  const canvas=document.getElementById('particles-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  let W=0,H=0,particles=[];
+  const COUNT=55;
+  const PURPLE='rgba(168,85,247,';
+  const WHITE='rgba(240,238,255,';
+
+  function resize(){
+    W=canvas.width=window.innerWidth;
+    H=canvas.height=window.innerHeight;
+  }
+
+  function rand(min,max){return min+Math.random()*(max-min);}
+
+  class Particle{
+    constructor(){this.reset(true);}
+    reset(initial){
+      this.x=rand(0,W);
+      this.y=initial?rand(0,H):H+10;
+      this.r=rand(0.5,2.2);
+      this.vx=rand(-0.15,0.15);
+      this.vy=rand(-0.4,-0.1);
+      this.alpha=rand(0.15,0.55);
+      this.col=Math.random()>.6?PURPLE:WHITE;
+    }
+    update(){
+      this.x+=this.vx;
+      this.y+=this.vy;
+      if(this.y<-10)this.reset(false);
+    }
+    draw(){
+      ctx.beginPath();
+      ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+      ctx.fillStyle=this.col+this.alpha+')';
+      ctx.fill();
+    }
+  }
+
+  window.addEventListener('resize',resize);
+  resize();
+  particles=Array.from({length:COUNT},()=>new Particle());
+
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{p.update();p.draw();});
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* SCROLL REVEAL */
+(function(){
+  const els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('visible'));return;}
+  const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});},{threshold:.07,rootMargin:'0px 0px -30px 0px'});
+  els.forEach(e=>io.observe(e));
+})();
+
+/* COUNTER */
+function countUp(el,target,suffix,ms){
+  const s=performance.now();
+  (function tick(now){
+    const t=Math.min((now-s)/ms,1),e4=1-Math.pow(1-t,4);
+    el.textContent=Math.round(target*e4)+(suffix||'');
+    if(t<1)requestAnimationFrame(tick);
+  })(s);
+}
+
+/* LIVE DATA */
+(function(){
+  const URLS=['/api/public-status','/server_monitoring/api/public-status'];
+  const badge=document.getElementById('sbadge'),blbl=document.getElementById('slabel');
+  const elSrv=document.getElementById('stServers'),elCli=document.getElementById('stClients'),elNod=document.getElementById('stNodes'),elUpt=document.getElementById('stUptime');
+  const elHN=document.getElementById('heroNodes'),elFN=document.getElementById('featNodes'),elML=document.getElementById('mapLabel');
+  const elNL=document.getElementById('nodesList'),elSUC=document.getElementById('sumUpCount'),elSB=document.getElementById('sumBar'),elSM=document.getElementById('sumMeta'),elSCL=document.getElementById('sumClients'),elSCB=document.getElementById('sumClientsBar'),elSBW=document.getElementById('sumBwMeta');
+  const mapEl=document.getElementById('worldMap');
+  /* Coord-based grouping: services within ~11km (1 decimal degree) cluster into one location. */
+  const LOC_PRECISION=1;
+
+  function setBadge(cls,txt){badge.className='sbadge '+cls;blbl.textContent=txt;}
+  function stripIndex(v,fallback='Other'){
+    const raw=String(v||fallback).replace(/\s*#\d+\s*$/,'').trim();
+    return raw||fallback;
+  }
+  function locationKey(s){
+    const lat=s&&s.lat!=null?+s.lat:null;
+    const lon=s&&s.lon!=null?+s.lon:null;
+    if(lat!=null&&lon!=null&&!Number.isNaN(lat)&&!Number.isNaN(lon)){
+      return 'geo:'+lat.toFixed(LOC_PRECISION)+','+lon.toFixed(LOC_PRECISION);
+    }
+    return 'name:'+stripIndex(s&&(s.group||s.name||s.server_name)||'Other');
+  }
+  function groupMapNodes(svcs){
+    const grouped={};
+    svcs.forEach(s=>{
+      const key=locationKey(s);
+      if(!grouped[key])grouped[key]={
+        key,name:stripIndex(s.name||s.display_name||s.server_name||'Other'),
+        flag:s.flag||'',status:'ok',lat:0,lon:0,geo:0,server_count:0,up_count:0,
+        bw:[],mem:[],total_clients:0,total_known:0,online_clients:0,online_known:0,
+      };
+      const g=grouped[key];
+      if(!g.flag&&s.flag)g.flag=s.flag;
+      g.server_count++;
+      if(s.status==='ok')g.up_count++;
+      else if(s.status==='down')g.status='down';
+      else if(g.status!=='down')g.status='unknown';
+      if(s.lat!=null&&s.lon!=null){g.lat+=+s.lat;g.lon+=+s.lon;g.geo++;}
+      if(s.bandwidth!=null)g.bw.push(+s.bandwidth);
+      if(s.memory_used_pct!=null)g.mem.push(+s.memory_used_pct);
+      if(s.total_clients!=null){g.total_clients+=+s.total_clients;g.total_known++;}
+      if(s.online_clients!=null){g.online_clients+=+s.online_clients;g.online_known++;}
+    });
+    return Object.values(grouped).filter(g=>g.geo).map(g=>({
+      key:g.key,
+      name:g.name,
+      flag:g.flag,
+      lat:+(g.lat/g.geo).toFixed(4),
+      lon:+(g.lon/g.geo).toFixed(4),
+      status:g.status,
+      server_count:g.server_count,
+      up_count:g.up_count,
+      avg_bandwidth:g.bw.length?+(g.bw.reduce((a,b)=>a+b,0)/g.bw.length).toFixed(2):null,
+      max_memory_pct:g.mem.length?+Math.max(...g.mem).toFixed(1):null,
+      total_clients:g.total_known?g.total_clients:null,
+      online_clients:g.online_known?g.online_clients:null,
+    }));
+  }
+
+  async function load(){
+    let data=null;
+    for(const u of URLS){try{const r=await fetch(u,{signal:AbortSignal.timeout(7000)});if(r.ok){data=await r.json();break;}}catch(e){}}
+    if(!data){setBadge('warn','Нет данных');return;}
+
+    const svcs=data.services_list||[];
+    const up=svcs.filter(s=>s.status==='ok');
+    const total=data.summary?.service_count??svcs.length;
+    const down=data.summary?.down_count??0;
+    const avgUp=+(data.summary?.avg_uptime??0);
+    const mapNodes=groupMapNodes(svcs);
+    const locs=mapNodes.length||new Set(svcs.map(s=>locationKey(s))).size||total;
+    const totalClients=data.summary?.total_clients??svcs.reduce((a,n)=>a+(n.total_clients||0),0);
+    const activeClients=data.summary?.active_clients??data.summary?.users_status_breakdown?.ACTIVE??totalClients;
+    const peak24h=data.summary?.peak_online_24h;
+    const onlineClients=data.summary?.online_clients??data.summary?.active_clients??svcs.reduce((a,n)=>a+(n.online_clients||0),0);
+
+    if(!down&&total>0)setBadge('ok','Всё работает');
+    else if(down>0&&down<total)setBadge('warn','Частичный сбой');
+    else if(total>0&&down===total)setBadge('down','Нет связи');
+    else setBadge('loading','Нет данных');
+
+    elSrv.innerHTML='';countUp(elSrv,up.length,'',900);
+    elCli.innerHTML='';countUp(elCli,activeClients,'',900);
+    elNod.innerHTML='';countUp(elNod,locs,'',700);
+    elUpt.innerHTML='';elUpt.textContent=avgUp.toFixed(1)+'%';
+    if(elHN)elHN.textContent=locs;
+    if(elFN)elFN.textContent=locs;
+    if(elML)elML.textContent='Сеть узлов / '+locs+' локаций';
+
+    if(mapEl&&mapNodes.length){mapEl.dataset.nodes=JSON.stringify(mapNodes);document.dispatchEvent(new CustomEvent('monReady'));}
+
+    if(elNL&&svcs.length){
+      const grp={};
+      svcs.forEach(s=>{
+        const k=locationKey(s);
+        if(!grp[k])grp[k]={name:stripIndex(s.name||s.display_name||s.server_name||'Other'),flag:s.flag||'',t:0,u:0,bw:[],mem:[],oc:0,ock:0};
+        const g=grp[k];
+        if(!g.flag&&s.flag)g.flag=s.flag;
+        g.t++;
+        if(s.status==='ok')g.u++;
+        if(s.bandwidth!=null)g.bw.push(+s.bandwidth);
+        if(s.memory_used_pct!=null)g.mem.push(+s.memory_used_pct);
+        if(s.online_clients!=null){g.oc+=+s.online_clients;g.ock++;}
+      });
+      elNL.innerHTML=Object.values(grp).map(g=>{
+        const cls=g.u===g.t?'ok':g.u>0?'unknown':'down';
+        const pct=g.t>0?Math.round((g.u/g.t)*100):0;
+        const bw=g.bw.length?(g.bw.reduce((a,b)=>a+b,0)/g.bw.length).toFixed(0)+' Mbps':null;
+        const mem=g.mem.length?Math.max(...g.mem).toFixed(0)+'% mem':null;
+        const oc=g.ock?g.oc+' online':null;
+        const metaParts=[g.t+' серв.', bw, mem, oc].filter(Boolean);
+        return `<div class="status-item status-item--${cls}"><div class="status-item-head"><span class="status-node">${g.flag?`${g.flag} `:''}${g.name}</span><span class="status-uptime">${g.u}/${g.t}</span></div><div class="status-bar"><div class="status-bar-fill" style="width:${pct}%"></div></div><div class="status-meta">${metaParts.join(' · ')}</div></div>`;
+      }).join('');
+    }
+
+    if(elSUC)elSUC.textContent=up.length+'/'+total;
+    if(elSB)elSB.style.width=(total>0?(up.length/total)*100:0)+'%';
+    if(elSM)elSM.textContent='Uptime за 30 дней: '+avgUp.toFixed(1)+'%';
+    if(elSCL)elSCL.textContent=onlineClients>0?onlineClients:'—';
+    if(elSCB)elSCB.style.width=(activeClients>0?Math.min(100,(onlineClients/activeClients)*100):0)+'%';
+    if(elSBW&&peak24h!=null)elSBW.textContent='Пиковый онлайн за 24 ч: '+(peak24h>0?peak24h:'—');
+  }
+
+  load();setInterval(load,90000);
+})();
+
+/* CLIENT PICKER */
+(function(){
+  const osT=document.getElementById('cOsTabs'),cliT=document.getElementById('cClientTabs'),varS=document.getElementById('cVariantShell'),varSel=document.getElementById('cVariantSelect'),instL=document.getElementById('clientInstallLink'),reco=document.getElementById('cRecoNote');
+  if(!osT)return;
+  const CD={
+    android:{label:'Android',icon:'/assets/free-icon-android-152753.png',clients:[
+      {name:'Mutabor',options:[{name:'arm64-v8a',url:'/apps/android/MutaborVpn_2.0-fdroid_arm64-v8a.apk'},{name:'universal',url:'/apps/android/MutaborVpn_2.0-fdroid_universal.apk'}]},
+      {name:'Happ',options:[{name:'Google Play',url:'https://play.google.com/store/apps/details?id=com.happproxy'},{name:'GitHub APK',url:'https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk'},{name:'Сайт',url:'https://www.happ.su/main/ru'}]},
+      {name:'v2RayTun',url:'https://play.google.com/store/apps/details?id=com.v2raytun.android&hl=ru'},
+      {name:'Hiddify',url:'https://play.google.com/store/apps/details?id=app.hiddify.com'},
+      {name:'v2rayNG',url:'https://play.google.com/store/apps/details?id=com.v2ray.ang'},
+      {name:'NekoBox',url:'https://github.com/MatsuriDayo/NekoBoxForAndroid'},
+    ]},
+    ios:{label:'iOS',icon:'/assets/free-icon-mac-os-logo-2235.png',clients:[
+      {name:'Happ',options:[{name:'Global',url:'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215'},{name:'RU',url:'https://apps.apple.com/ru/app/happ-proxy-utility-plus/id6746188973'},{name:'Сайт',url:'https://www.happ.su/main/ru'}]},
+      {name:'v2RayTun',url:'https://apps.apple.com/ru/app/v2raytun/id6476628951'},
+      {name:'Streisand',url:'https://apps.apple.com/ru/app/streisand/id6450534064'},
+      {name:'Hiddify',url:'https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532'},
+      {name:'FoXray',url:'https://apps.apple.com/ru/app/foxray/id6448898396'},
+    ]},
+    windows:{label:'Windows',icon:'/assets/free-icon-windows-logo-silhouette-25412.png',clients:[
+      {name:'Happ',url:'https://github.com/Happ-proxy/happ-desktop/releases'},
+      {name:'NekoBox',url:'https://github.com/MatsuriDayo/nekoray/'},
+      {name:'Hiddify',url:'https://github.com/hiddify/hiddify-app'},
+      {name:'Invisible Man',url:'https://github.com/InvisibleManVPN/InvisibleMan-XRayClient'},
+    ]},
+    macos:{label:'macOS',icon:'/assets/free-icon-mac-os-logo-2235.png',clients:[
+      {name:'Happ',options:[{name:'Global',url:'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215'},{name:'RU',url:'https://apps.apple.com/ru/app/happ-proxy-utility-plus/id6746188973'}]},
+      {name:'v2RayTun',url:'https://apps.apple.com/ru/app/v2raytun/id6476628951'},
+      {name:'Streisand',url:'https://apps.apple.com/ru/app/streisand/id6450534064'},
+      {name:'Hiddify',url:'https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532'},
+      {name:'NekoBox',url:'https://github.com/abbasnaqdi/nekoray-macos'},
+      {name:'FoXray',url:'https://apps.apple.com/ru/app/foxray/id6448898396'},
+    ]},
+    linux:{label:'Linux',icon:'/assets/free-icon-linux-152755.png',clients:[
+      {name:'Happ',url:'https://github.com/Happ-proxy/happ-desktop/releases'},
+      {name:'Hiddify',url:'https://github.com/hiddify/hiddify-app'},
+    ]},
+    smarttv:{label:'Smart TV',icon:'/assets/free-icon-smart-tv-8581632.png',clients:[
+      {name:'Happ',options:[{name:'Android TV',url:'https://play.google.com/store/apps/details?id=com.happproxy'},{name:'Android APK',url:'https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk'},{name:'Apple TV',url:'https://apps.apple.com/ru/app/happ-proxy-utility-for-tv/id6748297274'},{name:'Сайт',url:'https://www.happ.su/main/ru'}]},
+    ]},
+  };
+  const ORDER=['android','ios','windows','linux','macos','smarttv'];
+  const RECOMMENDED_CLIENT={android:'Mutabor',ios:'Happ',windows:'Happ',linux:'Happ',macos:'Happ',smarttv:'Happ'};
+  let aOs='android',aCli=0,aVar=0;
+
+  function detectOs(){
+    const ua=(navigator.userAgent||'').toLowerCase();
+    const platform=(navigator.platform||'').toLowerCase();
+    const touch=Number(navigator.maxTouchPoints||0);
+    if(/smart-tv|smarttv|googletv|appletv|hbbtv/.test(ua))return 'smarttv';
+    if(/android/.test(ua))return /tv/.test(ua)?'smarttv':'android';
+    if(/iphone|ipad|ipod/.test(ua))return 'ios';
+    if(platform.includes('mac')||/mac os/.test(ua))return touch>1&&/mobile|ipad/.test(ua)?'ios':'macos';
+    if(platform.includes('win')||/windows/.test(ua))return 'windows';
+    if(platform.includes('linux')||/linux/.test(ua))return 'linux';
+    return 'android';
+  }
+  function pickRecommendedClient(osKey){
+    const cs=(CD[osKey]||CD.android).clients;
+    const preferred=RECOMMENDED_CLIENT[osKey];
+    const idx=cs.findIndex(c=>c.name===preferred);
+    return idx>=0?idx:0;
+  }
+  function updateReco(sel){
+    if(!reco)return;
+    const variant=sel.options&&sel.options[aVar]?sel.options[aVar].name:'';
+    reco.textContent=`Рекомендуем для вашей системы: ${CD[aOs].label} · ${sel.name}${variant&&variant!==sel.name?' · '+variant:''}`;
+  }
+
+  function rOs(){
+    osT.innerHTML='';
+    ORDER.forEach(k=>{
+      const b=document.createElement('button');b.type='button';
+      b.className='tab-btn'+(k===aOs?' is-active':'');
+      const ic=CD[k].icon?`<img class="tab-icon" src="${CD[k].icon}" alt="">`:'';;
+      b.innerHTML=ic+`<span>${CD[k].label}</span>`;
+      b.addEventListener('click',()=>{aOs=k;aCli=pickRecommendedClient(k);aVar=0;rOs();rCli();});
+      osT.appendChild(b);
+    });
+  }
+  function rCli(){
+    cliT.innerHTML='';
+    const cs=CD[aOs].clients;
+    cs.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='tab-btn'+(i===aCli?' is-active':'');b.textContent=c.name;b.addEventListener('click',()=>{aCli=i;aVar=0;rCli();});cliT.appendChild(b);});
+    const sel=cs[aCli],vs=sel.options||[{name:sel.name,url:sel.url}];
+    if(sel.options&&sel.options.length>1){varS.hidden=false;varSel.innerHTML='';sel.options.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name;varSel.appendChild(o);});if(aVar>=sel.options.length)aVar=0;varSel.value=aVar;}
+    else{varS.hidden=true;varSel.innerHTML='';aVar=0;}
+    const ch=vs[aVar]||vs[0];
+    instL.href=ch.url;instL.textContent=sel.options?'Скачать: '+ch.name:'Скачать: '+sel.name;
+    updateReco(sel);
+  }
+  varSel.addEventListener('change',()=>{aVar=+varSel.value||0;rCli();});
+  aOs=detectOs();
+  aCli=pickRecommendedClient(aOs);
+  rOs();rCli();
+})();
+
+/* MAP */
+(function(){
+  const mapEl=document.getElementById('worldMap'),mapWrap=document.getElementById('mapWrap'),controls=document.querySelectorAll('[data-map-zoom]');
+  if(!mapEl||!mapWrap)return;
+  let lp=null,rdy=false,obs=null;
+
+  /* Fixed tooltip — position:fixed escapes any overflow:hidden ancestor */
+  const tip=document.createElement('div');
+  tip.className='map-tip';tip.style.display='none';
+  document.body.appendChild(tip);
+  let tipN=null;
+  const fmt=v=>v==null||isNaN(+v)?'—':(+v).toFixed(1);
+  function mkTipHTML(n){
+    const flag=n.flag?`${n.flag} `:'';
+    const mem=n.max_memory_pct!=null?`${n.max_memory_pct}%`:'—';
+    return `<div class="map-tip-title">${flag}${n.name}</div><div class="map-tip-sub">${n.up_count??'—'}/${n.server_count??'—'} серверов</div><div class="map-tip-grid"><div class="map-tip-cell"><span>Серверов</span><strong>${n.server_count??'—'}</strong></div><div class="map-tip-cell"><span>Avg Mbps</span><strong>${fmt(n.avg_bandwidth)}</strong></div><div class="map-tip-cell"><span>Онлайн</span><strong>${n.online_clients??'—'}</strong></div><div class="map-tip-cell"><span>Memory</span><strong>${mem}</strong></div></div>`;
+  }
+  function posTip(cx,cy){const W=window.innerWidth,H=window.innerHeight,tw=tip.offsetWidth||230,th=tip.offsetHeight||120;let x=cx+18,y=cy-th/2;if(x+tw>W-12)x=cx-tw-18;if(y<8)y=8;if(y+th>H-8)y=H-th-8;tip.style.left=x+'px';tip.style.top=y+'px';}
+  function showTip(n,cx,cy){tipN=n;tip.innerHTML=mkTipHTML(n);tip.style.display='block';posTip(cx,cy);}
+  function hideTip(){tip.style.display='none';tipN=null;}
+  document.addEventListener('click',e=>{if(!e.target.closest('.network-marker'))hideTip();});
+  document.addEventListener('touchstart',e=>{if(!e.target.closest('.network-marker'))hideTip();},{passive:true});
+
+  const setS=s=>{mapWrap.classList.toggle('is-loaded',s==='loaded');controls.forEach(b=>b.disabled=s!=='loaded');};
+  const ldStyle=h=>{if(document.querySelector(`link[data-ms="${h}"]`))return Promise.resolve();return new Promise((r,j)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.crossOrigin='anonymous';l.dataset.ms=h;l.onload=r;l.onerror=()=>j(new Error('s'));document.head.appendChild(l);});};
+  const ldScript=src=>{const ex=document.querySelector(`script[data-ss="${src}"]`);if(ex)return ex.dataset.loaded==='true'?Promise.resolve():new Promise((r,j)=>{ex.addEventListener('load',()=>r(),{once:true});ex.addEventListener('error',()=>j(),{once:true});});return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';s.async=true;s.dataset.ss=src;s.onload=()=>{s.dataset.loaded='true';r();};s.onerror=()=>j();document.body.appendChild(s);});};
+  const ensureAssets=()=>{if(lp)return lp;setS('loading');lp=ldStyle('https://unpkg.com/maplibre-gl@5.3.0/dist/maplibre-gl.css').then(()=>ldScript('https://unpkg.com/maplibre-gl@5.3.0/dist/maplibre-gl.js')).then(()=>ldScript('https://unpkg.com/pmtiles@4.3.0/dist/pmtiles.js')).then(()=>ldScript('https://unpkg.com/@protomaps/basemaps@5.1.0/dist/basemaps.js'));return lp;};
+
+  function initMap(){
+    if(rdy||typeof maplibregl==='undefined')return;
+    const nodes=JSON.parse(mapEl.dataset.nodes||'[]');
+    const cfg=JSON.parse(mapEl.dataset.mapConfig||'{}');
+    const hub={key:'hub',name:'Москва',lat:55.7558,lon:37.6176,status:'hub'};
+    const all=[...nodes,hub];
+    const pmUrl=(cfg.pmtilesUrl||'').trim(),lang=(cfg.lang||'en').trim()||'en';
+    const usePmTiles=Boolean(pmUrl&&typeof basemaps!=='undefined');
+    const pad={top:60,right:40,bottom:40,left:40};
+    if(typeof pmtiles!=='undefined'){const p=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',p.tile);}
+
+    const makeFallbackStyle=()=>({version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#0d0b14'}}]});
+
+    /* Purple-dark flavor — overrides protomaps 'dark' to match site palette */
+    const makePurpleFlavor=()=>{
+      try{
+        const d=basemaps.namedFlavor('dark');
+        return Object.assign({},d,{
+          background:'#0d0b14',earth:'#0f0c1a',water:'#08060e',
+          park_a:'#0e0b18',park_b:'#0e0b18',wood_a:'#0c0a16',wood_b:'#0c0a16',
+          scrub_a:'#0c0a16',scrub_b:'#0c0a16',sand:'#0e0b18',beach:'#0e0b18',
+          glacier:'#0c0a16',pedestrian:'#0e0b18',aerodrome:'#0e0b18',runway:'#110d1a',
+          industrial:'#100c19',school:'#100c19',hospital:'#100c19',zoo:'#100c19',military:'#100c19',
+          highway_other:'#110d1a',highway_link:'#110d1a',highway_minor:'#120e1c',highway_medium:'#130f1d',highway_major:'#150f1f',
+          highway_other_casing:'#0d0b14',highway_link_casing:'#0d0b14',highway_minor_casing:'#0d0b14',highway_medium_casing:'#0d0b14',highway_major_casing:'#0d0b14',
+          tunnel_other:'#110d1a',tunnel_link:'#110d1a',tunnel_minor:'#120e1c',tunnel_medium:'#130f1d',tunnel_major:'#150f1f',
+          tunnel_other_casing:'#0d0b14',tunnel_link_casing:'#0d0b14',tunnel_minor_casing:'#0d0b14',tunnel_medium_casing:'#0d0b14',tunnel_major_casing:'#0d0b14',
+          railway:'#0e0b18',pier:'#110d1a',
+          country_border:'rgba(168,85,247,0.30)',region_border:'rgba(139,92,246,0.12)',physical_line:'rgba(139,92,246,0.08)',
+          city_label:'rgba(168,85,247,0.40)',state_label:'rgba(139,92,246,0.24)',country_label:'rgba(168,85,247,0.48)',
+          ocean_label:'rgba(139,92,246,0.24)',peak_label:'rgba(139,92,246,0.18)',
+          subplace_label:'rgba(139,92,246,0.18)',suburb_label:'rgba(139,92,246,0.15)',
+          poi_label:'rgba(139,92,246,0.15)',gate_label:'rgba(139,92,246,0.15)',waterway_label:'rgba(139,92,246,0.20)',
+        });
+      }catch(e){return null;}
+    };
+
+    const purpleFlavor=usePmTiles?makePurpleFlavor():null;
+    const style=usePmTiles&&purpleFlavor?{
+      version:8,
+      glyphs:'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
+      sources:{pm:{type:'vector',url:'pmtiles://'+pmUrl,attribution:'<a href="https://protomaps.com">Protomaps</a> \u00A9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},
+      layers:[...basemaps.layers('pm',purpleFlavor,{lang})],
+      sprite:'https://protomaps.github.io/basemaps-assets/sprites/v4/dark'
+    }:makeFallbackStyle();
+
+    const map=new maplibregl.Map({container:mapEl,style,center:[22,55],zoom:4,pitch:22,bearing:5,minZoom:2,maxZoom:8,attributionControl:true,antialias:true});
+    let rafId=0,applied=false;
+    const ov=document.getElementById('netOverlay');
+    const markers=[],lineEls=[];
+    let markersReady=false,baseFallbackApplied=false;
+    rdy=true;setS('loaded');if(obs){obs.disconnect();obs=null;}
+
+    /* SVG overlay for hub→node connection lines */
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0';
+    if(ov)ov.appendChild(svg);
+
+    const sResize=()=>{if(rafId)return;rafId=requestAnimationFrame(()=>{rafId=0;map.resize();});};
+
+    /* rMarkers runs on EVERY map.move event — real-time repositioning */
+    function rMarkers(){
+      const hubP=map.project([hub.lon,hub.lat]);
+      lineEls.forEach(({line,node})=>{
+        const p=map.project([node.lon,node.lat]);
+        line.setAttribute('x1',hubP.x);line.setAttribute('y1',hubP.y);
+        line.setAttribute('x2',p.x);line.setAttribute('y2',p.y);
+      });
+      markers.forEach(m=>{
+        const p=map.project([m.n.lon,m.n.lat]);
+        const vis=p.x>=-40&&p.x<=mapEl.clientWidth+40&&p.y>=-40&&p.y<=mapEl.clientHeight+40;
+        m.el.style.left=p.x+'px';m.el.style.top=p.y+'px';
+        m.el.style.display=vis?'block':'none';
+      });
+    }
+
+    function mkMarker(n){
+      const cls=n.status==='down'?'network-marker--down':n.status==='unknown'?'network-marker--unknown':n.status==='hub'?'network-marker--hub':'network-marker--ok';
+      const el=document.createElement('button');el.type='button';el.className='network-marker '+cls;el.setAttribute('aria-label',n.name);
+      /* Pulse ring */
+      const pulse=document.createElement('span');pulse.className='marker-pulse';el.appendChild(pulse);
+      /* Label */
+      const lbl=document.createElement('span');lbl.className='network-marker__label';
+      lbl.textContent=n.status==='hub'?n.name:n.name+(n.up_count!=null?` (${n.up_count}/${n.server_count})`:'');
+      el.appendChild(lbl);
+      if(ov)ov.appendChild(el);
+      if(n.status!=='hub'){
+        /* Desktop hover tooltip */
+        el.addEventListener('mouseenter',e=>{showTip(n,e.clientX,e.clientY);});
+        el.addEventListener('mousemove',e=>{if(tipN===n)posTip(e.clientX,e.clientY);});
+        el.addEventListener('mouseleave',()=>{hideTip();});
+        /* Mobile tap toggle */
+        el.addEventListener('touchend',e=>{e.preventDefault();const t=e.changedTouches[0];tipN===n?hideTip():showTip(n,t.clientX,t.clientY);},{passive:false});
+        /* Animated dashed line from hub to this node */
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('stroke','rgba(163,230,53,0.28)');
+        line.setAttribute('stroke-width','1');
+        line.setAttribute('stroke-dasharray','5 9');
+        const anim=document.createElementNS('http://www.w3.org/2000/svg','animate');
+        anim.setAttribute('attributeName','stroke-dashoffset');
+        anim.setAttribute('from','0');anim.setAttribute('to','-56');
+        anim.setAttribute('dur','2s');anim.setAttribute('repeatCount','indefinite');
+        line.appendChild(anim);
+        svg.appendChild(line);
+        lineEls.push({line,node:n});
+      }
+      markers.push({n,el});
+    }
+
+    const EURO_VIEW={center:[22,55],zoom:4,pitch:22,bearing:5};
+    function resetView(imm){
+      /* Fit only to European nodes — exclude USA to keep focus on Europe */
+      const euroNodes=all.filter(n=>n.lon>-20&&n.lon<55&&n.lat>30&&n.lat<75);
+      const src=euroNodes.length?euroNodes:all;
+      const b=new maplibregl.LngLatBounds();src.forEach(n=>b.extend([n.lon,n.lat]));
+      const fitOpts={padding:pad,maxZoom:4,pitch:EURO_VIEW.pitch,bearing:EURO_VIEW.bearing};
+      if(b.isEmpty()){if(imm)map.jumpTo(EURO_VIEW);else map.easeTo({...EURO_VIEW,duration:700});applied=true;return;}
+      if(imm){map.fitBounds(b,{...fitOpts,duration:0});requestAnimationFrame(()=>{rMarkers();setTimeout(rMarkers,120);});applied=true;}
+      else{map.fitBounds(b,{...fitOpts,duration:700});}
+    }
+
+    function ensureMarkers(){
+      if(markersReady)return;markersReady=true;
+      all.forEach(n=>mkMarker(n));
+      resetView(!applied);
+      requestAnimationFrame(rMarkers);setTimeout(rMarkers,250);
+    }
+
+    function applyBaseFallback(){
+      if(baseFallbackApplied||!usePmTiles)return;
+      baseFallbackApplied=true;map.setStyle(makeFallbackStyle());
+    }
+
+    map.on('style.load',ensureMarkers);
+    map.on('error',evt=>{
+      const srcId=evt?.sourceId||evt?.source?.id;
+      const msg=String(evt?.error?.message||'');
+      if(srcId==='pm'||msg.includes('404')||msg.includes('pmtiles'))applyBaseFallback();
+    });
+    /* Real-time updates — fire on every frame of pan/zoom */
+    map.on('move',rMarkers);
+    map.on('zoom',rMarkers);
+    map.on('idle',rMarkers);
+    controls.forEach(btn=>btn.addEventListener('click',()=>{const t=btn.dataset.mapZoom;if(t==='in')map.zoomIn({duration:350});if(t==='out')map.zoomOut({duration:350});if(t==='reset')resetView(false);}));
+    window.addEventListener('resize',sResize);
+    if(document.fonts?.ready)document.fonts.ready.then(rMarkers);
+    if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(sResize);ro.observe(mapEl);}
+    document.addEventListener('monReady',()=>{
+      const nn=JSON.parse(mapEl.dataset.nodes||'[]');if(!nn.length||!rdy)return;
+      markers.forEach(m=>m.el.remove());markers.length=0;
+      while(svg.firstChild)svg.removeChild(svg.firstChild);lineEls.length=0;
+      [...nn,hub].forEach(n=>mkMarker(n));resetView(false);
+    });
+  }
+
+  function load(){ensureAssets().then(initMap).catch(()=>{lp=null;setS('error');});}
+  setS('idle');
+  if('IntersectionObserver' in window){obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)load();}),{rootMargin:'220px 0px'});obs.observe(mapWrap);}
+  else load();
+})();
+</script>
+</body>
+</html>
